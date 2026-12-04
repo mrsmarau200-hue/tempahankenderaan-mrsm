@@ -311,7 +311,7 @@ function dtWire(ms,te,vehFn,exFn,cb){
   [H1,N1,P1,D2,H2,N2,P2].forEach(function(x){x.onchange=ref});
   return {ref:ref,load:function(){var a=M.value.split("T"),b=T.value.split("T");D1.value=a[0]||"";D2.value=b[0]||"";tmSet(a[1],H1,N1,P1);tmSet(b[1],H2,N2,P2);ref()},clear:function(){D1.value=D2.value="";tmSet("",H1,N1,P1);tmSet("",H2,N2,P2);ref()}};
 }
-var formDT=dtWire("mula","tamat",function(){return $("veh").value},function(){return ""},function(){fillSelect($("veh"),VEHICLES,"vehicle",ts($("mula").value),ts($("tamat").value));penUpdate()});
+var formDT=dtWire("mula","tamat",function(){return $("veh").value},function(){return ""},function(){fillSelect($("veh"),VEHICLES,"vehicle",ts($("mula").value),ts($("tamat").value));penUpdate();if(window.autoBas)autoBas()});
 var penUser=false,penSel="";
 function penUpdate(){
   var box=$("penBox");if(!box)return;box.classList.toggle("hide",!canEdit);if(!canEdit)return;
@@ -325,6 +325,19 @@ $("penDrv").addEventListener("change",function(){penUser=true});
 $("penSp").addEventListener("change",function(){penSel=this.value;$("penPl").innerHTML=plOpts($("penPl").value,this.value)});
 function refreshForm(){formDT.ref()}
 $("veh").onchange=refreshForm;
+function autoBas(){
+  var n=parseInt($("pel").value,10),h=$("pelHint"),sel=$("veh");
+  if(!h){h=document.createElement("div");h.id="pelHint";h.className="small";h.style.cssText="margin-top:4px;font-weight:600";sel.parentNode.insertBefore(h,sel.nextSibling)}
+  h.textContent="";
+  if(!(n>10))return;
+  var op=[].slice.call(sel.options).filter(function(x){return x.value&&/bas/i.test(x.value)});
+  var free=op.filter(function(x){return !x.disabled})[0];
+  if(free){if(sel.value!==free.value){sel.value=free.value;refreshForm()}h.style.color="#166534";h.textContent="Penumpang lebih 10 orang, jadi bas dipilih secara automatik."}
+  else if(op.length){h.style.color="#b45309";h.textContent="Penumpang lebih 10 orang dan perlu bas, tetapi bas sudah ditempah pada masa itu. Tukar masa atau hubungi penyelia."}
+  else{h.style.color="#b45309";h.textContent="Penumpang lebih 10 orang dan perlu bas, tetapi tiada bas dalam senarai kenderaan."}
+}
+$("pel").addEventListener("input",autoBas);$("pel").addEventListener("change",autoBas);
+$("veh").addEventListener("change",function(){var n=parseInt($("pel").value,10);if(n>10&&!/bas/i.test($("veh").value))autoBas()});
 var HARI=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
 function fdd(t){return HARI[new Date(t).getDay()]+", "+new Date(t).toLocaleDateString("ms-MY",{day:"numeric",month:"short",year:"numeric"}).replace(/\bOgo\b/,"Ogos")}
 function fdt(t){return new Date(t).toLocaleDateString("ms-MY",{day:"numeric",month:"short",year:"numeric"}).replace(/\bOgo\b/,"Ogos")+", "+ftm(t)}
